@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -184,18 +186,52 @@
                             <i class="fa-solid fa-house"></i> Trang chủ
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/products/create}">
                             <i class="fa-solid fa-plus-circle"></i> Thêm sản phẩm
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" th:href="@{/products/cart}">
+                            <i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+                            <span th:if="${session.cartCount != null and session.cartCount > 0}"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  style="font-size:0.65rem;" th:text="${session.cartCount}">0</span>
+                        </a>
+                    </li>
                 </ul>
-                <form class="d-flex align-items-center mt-3 mt-lg-0" role="search" th:action="@{/products}" th:method="get">
-                    <div class="search-wrapper">
-                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                        <input class="form-control search-input" type="search" name="q" placeholder="Tìm kiếm sản phẩm..." autocomplete="off"/>
+                <div class="d-flex align-items-center gap-3">
+                    <form class="d-none d-lg-flex" role="search" th:action="@{/products}" th:method="get">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input class="form-control search-input" type="search" name="q" placeholder="Tìm kiếm sản phẩm..." autocomplete="off"/>
+                        </div>
+                    </form>
+                    <!-- User info & Logout -->
+                    <div class="dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" style="display:flex;align-items:center;gap:0.5rem;">
+                            <i class="fa-solid fa-circle-user" style="font-size:1.25rem;"></i>
+                            <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);border:1px solid #e2e8f0;">
+                            <li>
+                                <span class="dropdown-item-text text-muted" style="font-size:0.8rem;">
+                                    <i class="fa-solid fa-shield-halved me-1"></i>
+                                    <span sec:authorize="hasRole('ADMIN')">Quản trị viên</span>
+                                    <span sec:authorize="hasRole('USER')">Người dùng</span>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"/></li>
+                            <li>
+                                <form th:action="@{/auth/logout}" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item text-danger" style="cursor:pointer;">
+                                        <i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </nav>

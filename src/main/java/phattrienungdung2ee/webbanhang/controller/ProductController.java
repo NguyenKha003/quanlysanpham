@@ -1,16 +1,19 @@
 package phattrienungdung2ee.webbanhang.controller;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import phattrienungdung2ee.webbanhang.model.Category;
-import phattrienungdung2ee.webbanhang.model.Product;
+import phattrienungdung2ee.webbanhang.model.*;
 import phattrienungdung2ee.webbanhang.service.CategoryService;
 import phattrienungdung2ee.webbanhang.service.ProductService;
+
+import java.util.*;
 
 @Controller
 @RequestMapping("/products")
@@ -22,11 +25,34 @@ public class ProductController {
     @Autowired
     private CategoryService categoryService;
 
+    // ========================
+    // NHÓM 1: DUYỆT SẢN PHẨM
+    // ========================
+
     @GetMapping
-    public String index(Model model) {
-        model.addAttribute("listproduct", productService.getAll());
+    public String index(@RequestParam(value = "q", required = false) String keyword,
+                        @RequestParam(value = "categoryId", required = false) Integer categoryId,
+                        @RequestParam(value = "sort", required = false) String sortDir,
+                        @RequestParam(value = "page", defaultValue = "0") int page,
+                        Model model) {
+
+        Page<Product> productPage = productService.searchProducts(keyword, categoryId, page, 5, sortDir);
+
+        model.addAttribute("listproduct", productPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("totalItems", productPage.getTotalElements());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("categories", categoryService.getAll());
+
         return "product/products";
     }
+
+    // =======================
+    // NHÓM 1: CRUD SẢN PHẨM
+    // =======================
 
     @GetMapping("/create")
     public String create(Model model) {
@@ -104,5 +130,91 @@ public class ProductController {
     public String delete(@PathVariable int id) {
         productService.delete(id);
         return "redirect:/products";
+    }
+
+    // ============================
+    // NHÓM 2: GIỎ HÀNG (SESSION)
+    // ============================
+
+    @PostMapping("/cart/add/{id}")
+    public String addToCart(@PathVariable int id,
+                           @RequestParam(value = "quantity", defaultValue = "1") int quantity,
+                           HttpSession session) {
+        Product product = productService.get(id);
+        if (product == null) return "redirect:/products";
+
+        // Lấy giỏ hàng từ session
+        @SuppressWarnings("unchecked")
+        Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
+        if (cart == null) {
+            cart = new LinkedHashMap<>();
+        }
+
+        // Nếu sản phẩm đã tồn tại → tăng số lượng
+        if (cart.containsKey(id)) {
+            CartItem item = cart.get(id);
+            item.setQuantity(item.getQuantity() + quantity);
+        } else {
+            CartItem item = new CartItem();
+            item.setProductId(product.getId());
+            item.setProductName(product.getName());
+            item.setPrice(product.getPrice());
+            item.setImage(product.getImage());
+            item.setQuantity(quantity);
+            cart.put(id, item);
+        }
+
+        session.setAttribute("cart", cart);
+        session.setAttribute("cartCount", cart.values().stream().mapToInt(CartItem::getQuantity).sum());
+
+        return "redirect:/products";
+    }
+
+    @GetMapping("/cart")
+    public String viewCart(HttpSession session, Model model) {
+        @SuppressWarnings("unchecked")
+        Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
+
+        if (cart == null) cart = new LinkedHashMap<>();
+
+        long totalAmount = cart.values().stream()
+                .mapToLong(item -> item.getPrice() * item.getQuantity())
+                .sum();
+
+        model.addAttribute("cartItems", cart.values());
+        model.addAttribute("totalAmount", totalAmount);
+        return "product/cart";
+    }
+
+    @PostMapping("/cart/update/{id}")
+    public String updateCart(@PathVariable int id,
+                            @RequestParam("quantity") int quantity,
+                            HttpSession session) {
+        @SuppressWarnings("unchecked")
+        Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
+
+        if (cart != null && cart.containsKey(id)) {
+            if (quantity <= 0) {
+                cart.remove(id);
+            } else {
+                cart.get(id).setQuantity(quantity);
+            }
+            session.setAttribute("cart", cart);
+            session.setAttribute("cartCount", cart.values().stream().mapToInt(CartItem::getQuantity).sum());
+        }
+        return "redirect:/products/cart";
+    }
+
+    @GetMapping("/cart/remove/{id}")
+    public String removeFromCart(@PathVariable int id, HttpSession session) {
+        @SuppressWarnings("unchecked")
+        Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
+
+        if (cart != null) {
+            cart.remove(id);
+            session.setAttribute("cart", cart);
+            session.setAttribute("cartCount", cart.values().stream().mapToInt(CartItem::getQuantity).sum());
+        }
+        return "redirect:/products/cart";
     }
 }

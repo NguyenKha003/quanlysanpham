@@ -1,0 +1,114 @@
+
+F:\Baitap\test\J2EE>title .\mvnw.cmd 
+
+F:\Baitap\test\J2EE>set MAVEN_PROJECTBASEDIR= 
+
+F:\Baitap\test\J2EE>IF NOT "" == "" goto endDetectBaseDir 
+
+F:\Baitap\test\J2EE>set EXEC_DIR=F:\Baitap\test\J2EE 
+
+F:\Baitap\test\J2EE>set WDIR=F:\Baitap\test\J2EE 
+
+F:\Baitap\test\J2EE>IF EXIST "F:\Baitap\test\J2EE"\.mvn goto baseDirFound 
+
+F:\Baitap\test\J2EE>set MAVEN_PROJECTBASEDIR=F:\Baitap\test\J2EE 
+
+F:\Baitap\test\J2EE>cd "F:\Baitap\test\J2EE" 
+
+F:\Baitap\test\J2EE>goto endDetectBaseDir 
+
+F:\Baitap\test\J2EE>IF NOT EXIST "F:\Baitap\test\J2EE\.mvn\wrapper\maven-wrapper.jar" (
+if "" == "true" (echo Couldn't find maven-wrapper.jar, downloading it ... )  
+ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://repo.maven.apache.org/maven2/io/takari/maven-wrapper/0.5.6/maven-wrapper-0.5.6.jar' -OutFile 'F:\Baitap\test\J2EE\.mvn\wrapper\maven-wrapper.jar' -UseBasicParsing" 
+) 
+
+F:\Baitap\test\J2EE>set WRAPPER_JAR="F:\Baitap\test\J2EE\.mvn\wrapper\maven-wrapper.jar" 
+
+F:\Baitap\test\J2EE>set WRAPPER_LAUNCHER=org.apache.maven.wrapper.MavenWrapperMain 
+
+F:\Baitap\test\J2EE>"java.exe" -Dmaven.multiModuleProjectDirectory="F:\Baitap\test\J2EE" -classpath "F:\Baitap\test\J2EE\.mvn\wrapper\maven-wrapper.jar" org.apache.maven.wrapper.MavenWrapperMain spring-boot:run 
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< phattrienungdung2ee:webbanhang >-------------------
+[INFO] Building webbanhang 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.2.0:run (default-cli) > test-compile @ webbanhang >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ webbanhang ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ webbanhang ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ webbanhang ---
+[INFO] skip non existing resourceDirectory F:\Baitap\test\J2EE\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ webbanhang ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.2.0:run (default-cli) < test-compile @ webbanhang <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.2.0:run (default-cli) @ webbanhang ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.0)
+
+2026-03-24T08:13:35.900+07:00  INFO 2740 --- [           main] p.webbanhang.WebbanhangApplication       : Starting WebbanhangApplication using Java 17.0.17 with PID 2740 (F:\Baitap\test\J2EE\target\classes started by Acer in F:\Baitap\test\J2EE)
+2026-03-24T08:13:35.906+07:00  INFO 2740 --- [           main] p.webbanhang.WebbanhangApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-03-24T08:13:36.485+07:00  INFO 2740 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-24T08:13:36.518+07:00  INFO 2740 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 34 ms. Found 2 JPA repository interfaces.
+2026-03-24T08:13:36.927+07:00  INFO 2740 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-03-24T08:13:36.937+07:00  INFO 2740 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-24T08:13:36.937+07:00  INFO 2740 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-03-24T08:13:36.990+07:00  INFO 2740 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-03-24T08:13:36.990+07:00  INFO 2740 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 894 ms
+2026-03-24T08:13:37.050+07:00  INFO 2740 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-24T08:13:37.264+07:00  INFO 2740 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@774d8276
+2026-03-24T08:13:37.264+07:00  INFO 2740 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-24T08:13:37.311+07:00  INFO 2740 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-24T08:13:37.341+07:00  INFO 2740 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.3.1.Final
+2026-03-24T08:13:37.367+07:00  INFO 2740 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-24T08:13:37.549+07:00  INFO 2740 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-24T08:13:37.629+07:00  WARN 2740 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-03-24T08:13:38.204+07:00  INFO 2740 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: create table category (id integer not null auto_increment, name varchar(255) not null, primary key (id)) engine=InnoDB
+Hibernate: create table product (id integer not null auto_increment, image varchar(200), name varchar(255) not null, price bigint not null, category_id integer not null, primary key (id)) engine=InnoDB
+Hibernate: alter table product add constraint FK1mtsbur82frn64de7balymq9s foreign key (category_id) references category (id)
+2026-03-24T08:13:38.309+07:00  INFO 2740 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-24T08:13:38.504+07:00  WARN 2740 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-24T08:13:38.804+07:00  WARN 2740 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 74f5d209-f36f-407d-a0fe-5e3c487b7cd4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-03-24T08:13:38.881+07:00  INFO 2740 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7c35d7d, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@24ccc91b, org.springframework.security.web.context.SecurityContextHolderFilter@40304938, org.springframework.security.web.header.HeaderWriterFilter@7da40bf4, org.springframework.web.filter.CorsFilter@d0538b3, org.springframework.security.web.csrf.CsrfFilter@4df8443f, org.springframework.security.web.authentication.logout.LogoutFilter@1e9e4468, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@5d2bfc9f, org.springframework.security.web.authentication.ui.DefaultLoginPageGeneratingFilter@257da215, org.springframework.security.web.authentication.ui.DefaultLogoutPageGeneratingFilter@3b8c15de, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@6f6998b6, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@6c9e7af2, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@48cbb4c5, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@26398f67, org.springframework.security.web.access.ExceptionTranslationFilter@40273969, org.springframework.security.web.access.intercept.AuthorizationFilter@6d7a343f]
+2026-03-24T08:13:38.935+07:00  INFO 2740 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+2026-03-24T08:13:38.940+07:00  INFO 2740 --- [           main] p.webbanhang.WebbanhangApplication       : Started WebbanhangApplication in 3.283 seconds (process running for 3.549)
+Hibernate: select count(*) from category c1_0
+Hibernate: insert into category (name) values (?)
+Hibernate: insert into category (name) values (?)
+Hibernate: insert into category (name) values (?)
+Hibernate: insert into category (name) values (?)
+Hibernate: insert into category (name) values (?)
+? D? li?u category ?ã ???c thêm vào database!
+2026-03-24T08:14:04.448+07:00  INFO 2740 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-24T08:14:04.450+07:00  INFO 2740 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-24T08:14:04.458+07:00  INFO 2740 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  30.873 s
+[INFO] Finished at: 2026-03-24T08:14:04+07:00
+[INFO] ------------------------------------------------------------------------
+Terminate batch job (Y/N)? Terminate batch job (Y/N)? 

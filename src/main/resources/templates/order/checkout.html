@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Thanh toán</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <div class="row g-4">
+            <!-- Left: Form thông tin -->
+            <div class="col-lg-7">
+                <div class="glass-card p-4">
+                    <h4 class="fw-bold mb-4 text-dark">
+                        <i class="fa-solid fa-credit-card me-2" style="color:var(--primary-color);"></i>Thông tin thanh toán
+                    </h4>
+
+                    <form th:action="@{/orders/checkout}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="customerName" required
+                                   placeholder="Nhập họ tên người nhận" style="border-radius:10px;padding:0.75rem 1rem;"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="customerPhone" required
+                                   placeholder="Nhập số điện thoại" style="border-radius:10px;padding:0.75rem 1rem;"/>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Địa chỉ giao hàng</label>
+                            <textarea class="form-control" name="customerAddress" rows="3"
+                                      placeholder="Nhập địa chỉ giao hàng chi tiết" style="border-radius:10px;padding:0.75rem 1rem;"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <a th:href="@{/products/cart}" class="btn btn-outline-secondary flex-fill" style="border-radius:10px;padding:0.75rem;">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" class="btn-pay flex-fill">
+                                <i class="fa-solid fa-check-circle me-1"></i> Xác nhận đặt hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Tóm tắt đơn hàng -->
+            <div class="col-lg-5">
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <i class="fa-solid fa-receipt me-2" style="color:var(--primary-color);"></i>Tóm tắt đơn hàng
+                    </h5>
+
+                    <div class="order-items">
+                        <div th:each="item : ${cartItems}" class="order-item d-flex align-items-center gap-3 mb-3 pb-3" style="border-bottom:1px solid #f1f5f9;">
+                            <div class="item-thumb">
+                                <img th:if="${item.image}" th:src="@{/images/{name}(name=${item.image})}" alt=""/>
+                                <i th:unless="${item.image}" class="fa-regular fa-image text-muted"></i>
+                            </div>
+                            <div class="flex-fill">
+                                <p class="fw-semibold mb-0 text-dark" th:text="${item.productName}" style="font-size:0.95rem;"></p>
+                                <small class="text-muted">
+                                    SL: <span th:text="${item.quantity}"></span> ×
+                                    <span th:text="${#numbers.formatInteger(item.price, 3, 'POINT')}"></span>₫
+                                </small>
+                            </div>
+                            <span class="fw-bold" style="color:#4f46e5;"
+                                  th:text="${#numbers.formatInteger(item.subtotal, 3, 'POINT')} + '₫'"></span>
+                        </div>
+                    </div>
+
+                    <div class="total-section mt-3 pt-3" style="border-top:2px solid #e2e8f0;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark" style="font-size:1.1rem;">Tổng thanh toán:</span>
+                            <span class="total-big" th:text="${#numbers.formatInteger(totalAmount, 3, 'POINT')} + '₫'">0₫</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .item-thumb {
+                width:50px;height:50px;border-radius:10px;overflow:hidden;
+                background:#f8fafc;border:1px solid #e2e8f0;flex-shrink:0;
+                display:flex;align-items:center;justify-content:center;
+            }
+            .item-thumb img { width:100%;height:100%;object-fit:cover; }
+            .total-big {
+                font-size:1.4rem;font-weight:800;color:#4f46e5;
+                background:rgba(79,70,229,0.1);padding:0.5rem 1rem;border-radius:10px;
+            }
+            .btn-pay {
+                background:linear-gradient(135deg,#10b981,#059669);
+                color:#fff;border:none;border-radius:10px;
+                padding:0.75rem 1.5rem;font-weight:600;font-size:1rem;
+                box-shadow:0 4px 15px rgba(16,185,129,0.3);
+                transition:all 0.3s ease;cursor:pointer;
+                display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;
+            }
+            .btn-pay:hover {
+                transform:translateY(-2px);
+                box-shadow:0 8px 25px rgba(16,185,129,0.4);
+            }
+        </style>
+    </div>
+</body>
+</html>

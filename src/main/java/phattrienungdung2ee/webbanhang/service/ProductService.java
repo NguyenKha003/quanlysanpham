@@ -2,6 +2,10 @@ package phattrienungdung2ee.webbanhang.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import phattrienungdung2ee.webbanhang.model.Product;
@@ -25,6 +29,36 @@ public class ProductService {
 
     public List<Product> getAll() {
         return productRepository.findAll();
+    }
+
+    /**
+     * Tìm kiếm + Lọc danh mục + Phân trang + Sắp xếp
+     */
+    public Page<Product> searchProducts(String keyword, Integer categoryId, int page, int size, String sortDir) {
+        // Xây dựng Sort
+        Sort sort;
+        if ("asc".equalsIgnoreCase(sortDir)) {
+            sort = Sort.by("price").ascending();
+        } else if ("desc".equalsIgnoreCase(sortDir)) {
+            sort = Sort.by("price").descending();
+        } else {
+            sort = Sort.by("id").descending(); // Mặc định: mới nhất trước
+        }
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+        boolean hasCategory = categoryId != null && categoryId > 0;
+
+        if (hasKeyword && hasCategory) {
+            return productRepository.findByNameContainingIgnoreCaseAndCategoryId(keyword, categoryId, pageable);
+        } else if (hasKeyword) {
+            return productRepository.findByNameContainingIgnoreCase(keyword, pageable);
+        } else if (hasCategory) {
+            return productRepository.findByCategoryId(categoryId, pageable);
+        } else {
+            return productRepository.findAll(pageable);
+        }
     }
 
     public Product get(int id) {

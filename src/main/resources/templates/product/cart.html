@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Giỏ hàng</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1 text-dark" style="letter-spacing: -0.5px;">
+                    <i class="fa-solid fa-cart-shopping me-2" style="color:var(--primary-color);"></i>Giỏ hàng
+                </h2>
+                <p class="text-muted mb-0">Kiểm tra lại sản phẩm trước khi thanh toán</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-outline-primary shadow-sm">
+                <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <!-- Cart Table -->
+        <div class="glass-card mb-4" th:if="${not #lists.isEmpty(cartItems)}">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th class="ps-4 py-3 text-muted text-uppercase fw-semibold" style="font-size:0.75rem;width:80px;">Ảnh</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size:0.75rem;">Tên sản phẩm</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold text-center" style="font-size:0.75rem;width:120px;">Đơn giá</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold text-center" style="font-size:0.75rem;width:150px;">Số lượng</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold text-center" style="font-size:0.75rem;width:140px;">Thành tiền</th>
+                            <th class="pe-4 py-3 text-muted text-uppercase fw-semibold text-center" style="font-size:0.75rem;width:80px;">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cartItems}">
+                            <td class="ps-4">
+                                <div class="img-thumb">
+                                    <img th:if="${item.image}" th:src="@{/images/{name}(name=${item.image})}" alt=""/>
+                                    <i th:unless="${item.image}" class="fa-regular fa-image text-muted"></i>
+                                </div>
+                            </td>
+                            <td>
+                                <h6 class="fw-bold mb-0 text-dark" th:text="${item.productName}"></h6>
+                            </td>
+                            <td class="text-center">
+                                <span class="price-badge">
+                                    <span th:text="${#numbers.formatInteger(item.price, 3, 'POINT')}"></span>₫
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <form th:action="@{/products/cart/update/{id}(id=${item.productId})}" method="post"
+                                      class="d-inline-flex align-items-center gap-2">
+                                    <button type="submit" name="quantity" th:value="${item.quantity - 1}"
+                                            class="qty-btn" th:disabled="${item.quantity <= 1}">−</button>
+                                    <span class="qty-display" th:text="${item.quantity}">1</span>
+                                    <button type="submit" name="quantity" th:value="${item.quantity + 1}" class="qty-btn">+</button>
+                                </form>
+                            </td>
+                            <td class="text-center">
+                                <span class="subtotal-badge">
+                                    <span th:text="${#numbers.formatInteger(item.subtotal, 3, 'POINT')}"></span>₫
+                                </span>
+                            </td>
+                            <td class="pe-4 text-center">
+                                <a th:href="@{/products/cart/remove/{id}(id=${item.productId})}"
+                                   class="action-btn action-delete" title="Xóa"
+                                   onclick="return confirm('Xóa sản phẩm này khỏi giỏ?');">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background:#f0f9ff;">
+                            <td colspan="4" class="ps-4 py-3 text-end fw-bold text-dark" style="font-size:1.1rem;">
+                                <i class="fa-solid fa-receipt me-2 text-primary"></i>TỔNG CỘNG:
+                            </td>
+                            <td class="text-center py-3">
+                                <span class="total-badge" th:text="${#numbers.formatInteger(totalAmount, 3, 'POINT')} + '₫'">0₫</span>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Checkout Button -->
+            <div class="p-4 text-end" style="border-top:1px solid #e2e8f0;">
+                <a th:href="@{/orders/checkout}" class="btn btn-checkout">
+                    <i class="fa-solid fa-credit-card"></i> Tiến hành thanh toán
+                </a>
+            </div>
+        </div>
+
+        <!-- Empty Cart -->
+        <div class="glass-card p-5 text-center" th:if="${#lists.isEmpty(cartItems)}">
+            <div style="font-size:5rem;color:#cbd5e1;margin-bottom:1.5rem;">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Giỏ hàng trống</h4>
+            <p class="text-muted mb-4">Hãy thêm sản phẩm vào giỏ hàng để mua sắm!</p>
+            <a th:href="@{/products}" class="btn btn-primary px-4 shadow-sm">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại mua sắm
+            </a>
+        </div>
+
+        <style>
+            .img-thumb {
+                width:50px;height:50px;border-radius:10px;overflow:hidden;
+                background:#f8fafc;border:1px solid #e2e8f0;
+                display:flex;align-items:center;justify-content:center;
+            }
+            .img-thumb img { width:100%;height:100%;object-fit:cover; }
+            .price-badge {
+                display:inline-block;background:rgba(16,185,129,0.1);
+                color:#059669;font-weight:600;padding:0.3rem 0.6rem;border-radius:8px;font-size:0.9rem;
+            }
+            .subtotal-badge {
+                display:inline-block;background:rgba(79,70,229,0.1);
+                color:#4f46e5;font-weight:700;padding:0.3rem 0.6rem;border-radius:8px;font-size:0.9rem;
+            }
+            .total-badge {
+                display:inline-block;font-weight:800;font-size:1.2rem;
+                color:#4f46e5;background:rgba(79,70,229,0.1);
+                padding:0.5rem 1rem;border-radius:10px;
+            }
+            .qty-btn {
+                width:32px;height:32px;border:1px solid #e2e8f0;
+                border-radius:8px;background:#f8fafc;cursor:pointer;
+                font-weight:700;font-size:1rem;color:#475569;
+                display:flex;align-items:center;justify-content:center;
+                transition:all 0.2s ease;
+            }
+            .qty-btn:hover { background:var(--primary-color);color:#fff;border-color:var(--primary-color); }
+            .qty-btn:disabled { opacity:0.4;pointer-events:none; }
+            .qty-display {
+                min-width:36px;text-align:center;font-weight:700;font-size:1rem;
+            }
+            .action-btn {
+                width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+                border-radius:10px;transition:all 0.2s;background:#f8fafc;
+                border:1px solid #e2e8f0;color:#64748b;text-decoration:none;
+            }
+            .action-delete:hover {
+                background:#ef4444;color:#fff;border-color:#ef4444;
+                transform:translateY(-2px);box-shadow:0 4px 6px rgba(239,68,68,0.2);
+            }
+            .btn-checkout {
+                background:linear-gradient(135deg,#4f46e5,#7c3aed);
+                color:#fff;border:none;border-radius:12px;
+                padding:0.875rem 2rem;font-weight:600;font-size:1rem;
+                box-shadow:0 4px 15px rgba(79,70,229,0.3);
+                transition:all 0.3s ease;display:inline-flex;align-items:center;gap:0.5rem;
+                text-decoration:none;
+            }
+            .btn-checkout:hover {
+                transform:translateY(-2px);color:#fff;
+                box-shadow:0 8px 25px rgba(79,70,229,0.4);
+            }
+        </style>
+    </div>
+</body>
+</html>

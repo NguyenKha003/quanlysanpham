@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{_layout}">
 <head>
     <meta charset="UTF-8"/>
@@ -13,25 +14,80 @@
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
             <div>
                 <h2 class="fw-bold mb-1 text-dark" style="letter-spacing: -0.5px;">Quản lý sản phẩm</h2>
-                <p class="text-muted mb-0">Xem, thêm, sửa, xoá danh sách sản phẩm của cửa hàng</p>
+                <p class="text-muted mb-0">
+                    Tổng: <strong th:text="${totalItems}">0</strong> sản phẩm
+                </p>
             </div>
-            <a th:href="@{/products/create}" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-plus"></i> <span class="ms-1">Thêm sản phẩm mới</span>
-            </a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/products/cart}" class="btn btn-outline-primary shadow-sm position-relative">
+                    <i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+                    <span th:if="${session.cartCount != null and session.cartCount > 0}"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          th:text="${session.cartCount}">0</span>
+                </a>
+                <a th:href="@{/products/create}" class="btn btn-primary shadow-sm" sec:authorize="hasRole('ADMIN')">
+                    <i class="fa-solid fa-plus"></i> <span class="ms-1">Thêm sản phẩm mới</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div class="glass-card mb-4 p-4">
+            <form th:action="@{/products}" method="get" class="row g-3 align-items-end">
+                <!-- Tìm kiếm -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold text-muted small text-uppercase">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Tìm kiếm
+                    </label>
+                    <input type="text" class="form-control" name="q" th:value="${keyword}"
+                           placeholder="Nhập tên sản phẩm..." style="border-radius:10px;padding:0.625rem 1rem;"/>
+                </div>
+                <!-- Lọc danh mục -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold text-muted small text-uppercase">
+                        <i class="fa-solid fa-filter me-1"></i> Danh mục
+                    </label>
+                    <select class="form-select" name="categoryId" style="border-radius:10px;padding:0.625rem 1rem;">
+                        <option value="">-- Tất cả --</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                th:selected="${categoryId != null and categoryId == cat.id}"></option>
+                    </select>
+                </div>
+                <!-- Sắp xếp giá -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold text-muted small text-uppercase">
+                        <i class="fa-solid fa-arrow-up-wide-short me-1"></i> Sắp xếp giá
+                    </label>
+                    <select class="form-select" name="sort" style="border-radius:10px;padding:0.625rem 1rem;">
+                        <option value="">-- Mặc định --</option>
+                        <option value="asc" th:selected="${sortDir == 'asc'}">Giá: Thấp → Cao</option>
+                        <option value="desc" th:selected="${sortDir == 'desc'}">Giá: Cao → Thấp</option>
+                    </select>
+                </div>
+                <!-- Nút lọc -->
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill" style="border-radius:10px;">
+                        <i class="fa-solid fa-search"></i> Lọc
+                    </button>
+                    <a th:href="@{/products}" class="btn btn-outline-secondary" style="border-radius:10px;" title="Xóa bộ lọc">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </a>
+                </div>
+            </form>
         </div>
 
         <!-- Main Card -->
-        <div class="glass-card mb-5">
+        <div class="glass-card mb-4">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 custom-table">
                     <thead style="background: #f8fafc;">
                         <tr>
-                            <th class="ps-4 py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 80px;">ID</th>
-                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 100px;">Hình ảnh</th>
+                            <th class="ps-4 py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 60px;">ID</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 80px;">Ảnh</th>
                             <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Sản phẩm</th>
-                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 150px;">Giá bán</th>
-                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 180px;">Danh mục</th>
-                            <th class="pe-4 py-3 text-muted text-uppercase fw-semibold text-end" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 120px;">Thao tác</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 140px;">Giá bán</th>
+                            <th class="py-3 text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 140px;">Danh mục</th>
+                            <th class="pe-4 py-3 text-muted text-uppercase fw-semibold text-end" style="font-size: 0.75rem; letter-spacing: 0.5px; width: 160px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -58,10 +114,19 @@
                             </td>
                             <td class="pe-4 text-end">
                                 <div class="d-flex justify-content-end gap-2">
-                                    <a th:href="@{/products/edit/{id}(id=${product.id})}" class="action-btn action-edit" title="Chỉnh sửa">
+                                    <!-- Thêm vào giỏ -->
+                                    <form th:action="@{/products/cart/add/{id}(id=${product.id})}" method="post" class="m-0">
+                                        <button type="submit" class="action-btn action-cart" title="Thêm vào giỏ">
+                                            <i class="fa-solid fa-cart-plus"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Sửa (Admin) -->
+                                    <a th:href="@{/products/edit/{id}(id=${product.id})}" class="action-btn action-edit" title="Chỉnh sửa" sec:authorize="hasRole('ADMIN')">
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
-                                    <a th:href="@{/products/delete/{id}(id=${product.id})}" class="action-btn action-delete" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này? Thao tác không thể hoàn tác.');" title="Xóa">
+                                    <!-- Xóa (Admin) -->
+                                    <a th:href="@{/products/delete/{id}(id=${product.id})}" class="action-btn action-delete"
+                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?');" title="Xóa" sec:authorize="hasRole('ADMIN')">
                                         <i class="fa-solid fa-trash"></i>
                                     </a>
                                 </div>
@@ -75,10 +140,10 @@
                                     <div class="empty-icon mb-3">
                                         <i class="fa-solid fa-box-open"></i>
                                     </div>
-                                    <h5 class="fw-bold text-dark mb-2">Chưa có sản phẩm nào</h5>
-                                    <p class="text-muted mb-4">Hãy bắt đầu thêm sản phẩm đầu tiên vào cửa hàng của bạn.</p>
-                                    <a th:href="@{/products/create}" class="btn btn-primary px-4 shadow-sm">
-                                        <i class="fa-solid fa-plus"></i> Thêm sản phẩm
+                                    <h5 class="fw-bold text-dark mb-2">Không tìm thấy sản phẩm</h5>
+                                    <p class="text-muted mb-4">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới.</p>
+                                    <a th:href="@{/products}" class="btn btn-primary px-4 shadow-sm">
+                                        <i class="fa-solid fa-rotate-right"></i> Xóa bộ lọc
                                     </a>
                                 </div>
                             </td>
@@ -87,6 +152,30 @@
                 </table>
             </div>
         </div>
+
+        <!-- PAGINATION -->
+        <nav th:if="${totalPages > 1}" aria-label="Phân trang">
+            <ul class="pagination justify-content-center gap-1">
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link page-btn" th:href="@{/products(q=${keyword}, categoryId=${categoryId}, sort=${sortDir}, page=${currentPage - 1})}">
+                        <i class="fa-solid fa-chevron-left"></i> Trước
+                    </a>
+                </li>
+                <!-- Page Numbers -->
+                <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}" class="page-item"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link page-num" th:href="@{/products(q=${keyword}, categoryId=${categoryId}, sort=${sortDir}, page=${i})}"
+                       th:text="${i + 1}"></a>
+                </li>
+                <!-- Next -->
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link page-btn" th:href="@{/products(q=${keyword}, categoryId=${categoryId}, sort=${sortDir}, page=${currentPage + 1})}">
+                        Sau <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
 
         <style>
             /* Table Styling */
@@ -104,83 +193,84 @@
 
             /* Thumbnail */
             .img-thumbnail-wrapper {
-                width: 60px;
-                height: 60px;
-                border-radius: 12px;
-                overflow: hidden;
+                width: 60px; height: 60px;
+                border-radius: 12px; overflow: hidden;
                 box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
                 border: 1px solid rgba(0,0,0,0.05);
                 background: #f8fafc;
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                display: flex; align-items: center; justify-content: center;
             }
             .img-thumbnail-wrapper img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
+                width: 100%; height: 100%; object-fit: cover;
                 transition: transform 0.3s ease;
             }
             .table-row-hover:hover .img-thumbnail-wrapper img {
                 transform: scale(1.05);
             }
-            .img-placeholder {
-                color: #94a3b8;
-                font-size: 1.25rem;
-            }
+            .img-placeholder { color: #94a3b8; font-size: 1.25rem; }
 
             /* Badges */
             .price-badge {
                 display: inline-block;
                 background: rgba(16, 185, 129, 0.1);
-                color: #059669;
-                font-weight: 700;
-                padding: 0.35rem 0.75rem;
-                border-radius: 8px;
+                color: #059669; font-weight: 700;
+                padding: 0.35rem 0.75rem; border-radius: 8px;
             }
             .category-badge {
                 display: inline-block;
-                background: #f1f5f9;
-                color: #475569;
-                font-size: 0.85rem;
-                font-weight: 500;
+                background: #f1f5f9; color: #475569;
+                font-size: 0.85rem; font-weight: 500;
                 padding: 0.35rem 0.75rem;
-                border-radius: 99px;
-                border: 1px solid #e2e8f0;
+                border-radius: 99px; border: 1px solid #e2e8f0;
             }
 
             /* Action Buttons */
             .action-btn {
-                width: 36px;
-                height: 36px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 10px;
-                transition: all 0.2s ease;
-                background: #f8fafc;
-                border: 1px solid #e2e8f0;
-                color: #64748b;
+                width: 36px; height: 36px;
+                display: flex; align-items: center; justify-content: center;
+                border-radius: 10px; transition: all 0.2s ease;
+                background: #f8fafc; border: 1px solid #e2e8f0;
+                color: #64748b; cursor: pointer; font-size: 0.85rem;
+            }
+            .action-cart:hover {
+                background: #10b981; color: white; border-color: #10b981;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
             }
             .action-edit:hover {
-                background: var(--primary-color);
-                color: white;
-                border-color: var(--primary-color);
+                background: var(--primary-color); color: white; border-color: var(--primary-color);
                 transform: translateY(-2px);
                 box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
             }
             .action-delete:hover {
-                background: #ef4444;
-                color: white;
-                border-color: #ef4444;
+                background: #ef4444; color: white; border-color: #ef4444;
                 transform: translateY(-2px);
                 box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
             }
 
             /* Empty State */
-            .empty-icon {
-                font-size: 4rem;
-                color: #cbd5e1;
+            .empty-icon { font-size: 4rem; color: #cbd5e1; }
+
+            /* Pagination */
+            .page-link {
+                border: 1px solid #e2e8f0;
+                color: #475569; font-weight: 500;
+                border-radius: 10px !important;
+                padding: 0.5rem 1rem;
+                transition: all 0.2s ease;
+            }
+            .page-item.active .page-link {
+                background: var(--primary-color);
+                border-color: var(--primary-color);
+                color: #fff;
+                box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);
+            }
+            .page-link:hover {
+                background: #f1f5f9;
+                transform: translateY(-1px);
+            }
+            .page-item.disabled .page-link {
+                opacity: 0.5; pointer-events: none;
             }
         </style>
     </div>
